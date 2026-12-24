@@ -1,38 +1,31 @@
 # LedgerFlow
 
-LedgerFlow is a MERN stack reconciliation prototype for finance teams. It imports bank transactions and invoice or payment records, suggests and creates supported matches, and gives users a workspace to review unmatched transactions.
+LedgerFlow is a prototype reconciliation app for reviewing bank transactions against invoice or payment records. It provides CSV/XLSX imports, rule-based matching, exception review, a dashboard, activity history, and reconciled CSV export. It is not an accounting ledger or a bank-connected payment product.
 
-## Problem and approach
+## Technologies
 
-Finance teams often compare bank exports with invoices manually in spreadsheets. LedgerFlow brings those records into one workspace, applies explainable matching rules, and records review actions in an activity log. It is an assessment prototype; it is not a full accounting system.
+- **MongoDB:** application data storage through Mongoose
+- **Express.js 5 and Node.js:** REST API and server
+- **React 19:** browser application, built and served in development with Vite
+- **Frontend libraries:** React Router, Tailwind CSS, Axios, Recharts, and React Hot Toast
+- **Backend libraries:** Mongoose, Multer, ExcelJS, csv-parse, bcryptjs, and jsonwebtoken
+- **Testing and linting:** Node.js built-in test runner and Oxlint
 
-## Features
+## What the app does
 
-- Register and sign in with JWT authentication; passwords are hashed with bcrypt.
-- Manage a company name and currency.
-- Import bank statements and invoices from CSV or XLSX files (up to 5 MB; XLSX imports read the first worksheet).
-- Preview file headers and sample rows, map source columns, validate rows, and confirm imports.
-- Save and reuse company-scoped import mapping templates.
-- Support signed bank amounts, separate debit and credit columns, and DR/CR direction codes.
-- Warn about possible duplicate rows without silently dropping them; confirmation still imports warned rows.
-- Automatically match eligible one-to-one transaction and invoice pairs, with confidence and reasons. Show candidate suggestions for manual review.
-- Filter exceptions by status, date, and amount; manually match or ignore a transaction and add an internal note.
-- View company-scoped dashboard totals, transaction status counts, period totals, and recent activity.
-- Export matched records as CSV.
+- Users register and sign in with email and password. Passwords are hashed with bcryptjs; API access uses JWT bearer tokens.
+- The app provides dashboard, data upload, exception review, and company settings pages.
+- Bank statement and invoice/payment files can be previewed, mapped, validated, and confirmed. Mapping templates can be saved and reused.
+- Imports accept CSV and XLSX files up to 5 MB. XLSX processing reads the first worksheet. Bank amounts can be signed amounts or split debit/credit columns; DR/CR codes are supported.
+- Potential duplicate rows are warned about. A warning does not remove the row; confirming the import still imports it.
+- Matching compares transactions and invoices one to one. Users can review suggested candidates, manually match a transaction, ignore it, or add an internal note.
+- The dashboard shows transaction statuses, selected-period transaction totals, reconciliation activity, and recent activity. Matched records can be exported as CSV.
 
-## Matching behavior
+## Matching rules
 
-Candidate pairs must be within three days. Automatic matches require an exact amount, compatible transaction and invoice directions, and strong supporting evidence from a matching reference or sufficiently similar description/counterparty text. A weaker exact-amount candidate can be shown as Medium confidence for a person to review; it is not automatically matched. Amount differences are never automatically tolerated.
+Candidate pairs must be no more than three days apart. Automatic matching requires an exact amount, compatible directions, and strong supporting evidence from a matching reference or sufficiently similar description/counterparty text. Weaker exact-amount candidates can be shown as Medium confidence for review; amount differences are not automatically accepted.
 
-## Technology
-
-- **Frontend:** React 19, Vite, React Router, Tailwind CSS, Axios, Recharts, React Hot Toast, TanStack Table (installed)
-- **Backend:** Node.js, Express 5, Mongoose, Multer, ExcelJS, csv-parse
-- **Database:** MongoDB
-- **Authentication:** JSON Web Tokens and bcryptjs
-- **Tests and tooling:** Node.js built-in test runner, Oxlint
-
-## Architecture
+## Project layout
 
 ```text
 frontend/src/
@@ -45,27 +38,27 @@ backend/
   config/       MongoDB connection
   controllers/  Authentication, company, upload, matching, exceptions, dashboard
   middleware/   JWT authorization and centralized error handling
-  models/       Mongoose schemas for users, company, imports, matches, and activity
+  models/       User, company, transaction, invoice, match, template, activity log
   routes/       Express API route definitions
-  scripts/      One-off data migration utility
+  test-fixtures/CSV scenarios used by parser and upload tests
   utils/        CSV/XLSX parsing, matching, and CSV export logic
-```
 
-The React app calls the Express API at `VITE_API_URL` (default `http://localhost:5000/api`). The backend validates requests, scopes records to the signed-in user's company, and stores them in MongoDB. The upload flow previews and validates files before confirmation. Matching and exception actions update transaction/invoice records and create activity log entries.
+test-files/     CSV files for trying the upload and column mapping flow
+```
 
 ## Requirements
 
 - Node.js 20.19+ or 22.12+ (required by the installed Vite version)
 - npm
-- A MongoDB database (local MongoDB or MongoDB Atlas)
+- MongoDB, local or hosted
 
-## Setup and run locally
+## Run locally
 
-Open two terminals from the repository root.
+From the repository root, use two terminals.
 
-### 1. Configure and start the backend
+### Backend
 
-Create `backend/.env` with your own MongoDB connection string and a long, random JWT secret:
+Create `backend/.env` with a MongoDB URI and a long, random JWT secret:
 
 ```dotenv
 MONGO_URI=mongodb://127.0.0.1:27017/ledgerflow
@@ -74,9 +67,7 @@ PORT=5000
 NODE_ENV=development
 ```
 
-Replace the example `JWT_SECRET` value before starting the server. For MongoDB Atlas, use the connection string for your own database. Do not commit `.env` or share credentials.
-
-Then run:
+Replace the example secret before running the server. Do not commit `.env` or share credentials. Then start the API:
 
 ```bash
 cd backend
@@ -84,9 +75,9 @@ npm install
 npm run dev
 ```
 
-The API starts at `http://localhost:5000` by default. `npm start` runs it without Node's watch mode.
+The API uses port 5000 by default. `npm start` runs the server without Node watch mode. The server requires MongoDB to connect before it starts listening.
 
-### 2. Start the frontend
+### Frontend
 
 ```bash
 cd frontend
@@ -94,30 +85,36 @@ npm install
 npm run dev
 ```
 
-Vite prints the local frontend URL (normally `http://localhost:5173`). The default API URL is `http://localhost:5000/api`. To change it, create `frontend/.env` and set, for example:
+Vite normally serves the app at `http://localhost:5173`. The frontend calls `http://localhost:5000/api` by default. To use another API URL, create `frontend/.env`:
 
 ```dotenv
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Create an account in the app, import a bank statement and invoice/payment file, validate and confirm each import, then run matching and review any remaining exceptions.
+Create an account, upload a bank statement and an invoice/payment file, map columns if needed, validate and confirm each import, then run matching and review remaining exceptions.
+
+## Workspace and roles
+
+Registration uses one shared company record: the first registration creates it, and later registrations join that same company. The company name entered at signup is used when the shared company is first created; later signup names do not create separate workspaces. The first user is assigned `admin` and later users `accountant`. These roles are stored and displayed, but the current routes do not enforce different permissions by role.
+
+Records and templates are queried by company, which currently means the shared workspace. The application does not currently provide separate company workspaces or a company invitation flow.
 
 ## API overview
 
-All routes below are prefixed by `/api`. Except registration and login, endpoints require `Authorization: Bearer <token>`.
+All routes are prefixed by `/api`. Registration and login are public; the other routes require `Authorization: Bearer <token>`.
 
 | Area | Endpoints | Purpose |
 | --- | --- | --- |
-| Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | Create account, sign in, retrieve current user |
-| Company | `GET /company`, `PUT /company` | Read and update company name/currency |
-| Upload | `GET /upload/templates`, `POST /upload/templates` | List and save import mappings |
-| Upload | `POST /upload/preview/:kind`, `POST /upload/validate/:kind`, `POST /upload/confirm/:kind` | Preview, validate, and import mapped CSV/XLSX (`kind`: `bank-statement` or `invoices`) |
-| Upload | `POST /upload/bank-statement`, `POST /upload/invoices` | Direct import endpoints using default column recognition |
-| Matching | `POST /match/run`, `GET /match/results`, `GET /match/export` | Run matching, list matches, export matched rows as CSV |
+| Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me` | Register, sign in, and retrieve the signed-in user |
+| Company | `GET /company`, `PUT /company` | Read or update company name and currency |
+| Upload | `GET /upload/templates`, `POST /upload/templates` | List or save import mappings |
+| Upload | `POST /upload/preview/:kind`, `POST /upload/validate/:kind`, `POST /upload/confirm/:kind` | Preview, validate, or import mapped files; `kind` is `bank-statement` or `invoices` |
+| Upload | `POST /upload/bank-statement`, `POST /upload/invoices` | Import with default column recognition |
+| Matching | `POST /match/run`, `GET /match/results`, `GET /match/export` | Run matching, list results, or export matches as CSV |
 | Exceptions | `GET /exceptions`, `PUT /exceptions/:id/manual-match`, `PUT /exceptions/:id/ignore`, `POST /exceptions/:id/note` | List/filter transactions and record review actions |
-| Dashboard | `GET /dashboard/stats`, `GET /dashboard/activity` | Read company metrics and recent activity |
+| Dashboard | `GET /dashboard/stats`, `GET /dashboard/activity` | Read dashboard metrics and recent activity |
 
-## Checks and tests
+## Tests and checks
 
 From `backend`, run the database-independent unit tests:
 
@@ -125,47 +122,50 @@ From `backend`, run the database-independent unit tests:
 node --test utils/csvParser.test.js utils/csvExport.test.js utils/matchingEngine.test.js middleware/errorMiddleware.test.js middleware/authMiddleware.test.js controllers/exceptionController.test.js controllers/dashboardController.test.js
 ```
 
-`npm test` runs all backend tests, including MongoDB integration tests. Those integration tests load `backend/.env`, create temporary records, and clean them up. Run them only with a dedicated test database; do not point them at production or important development data.
+`npm test` from `backend` runs all backend tests, including MongoDB integration tests. Integration tests require a dedicated test database configured through `backend/.env`; they create temporary records and clean them up. Do not point them at production or important development data.
 
-From `frontend`, run:
+From `frontend`, run the available checks:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-The recorded full backend test run completed with 43 passing tests, including MongoDB integration tests, on three consecutive runs. Integration tests used temporary company records in the configured test database and cleaned them up afterward. Frontend lint and the production build passed. Browser-based visual checks could not be completed in this environment because Chrome and Edge exited before rendering when their GPU processes failed to start.
+The repository includes tests for CSV/XLSX parsing and validation, matching rules and deterministic assignment, CSV export, authentication middleware, error handling, exception filters, and dashboard date ranges. MongoDB integration tests exercise upload persistence and audit logs, match persistence, company settings, and exception/dashboard behavior with company-scoped data. Run `npm test` to execute the complete backend suite against a dedicated test database.
 
-## Sample and test data
+Verification on 2026-12-24: all 43 backend tests passed, including MongoDB integration tests; frontend lint passed; and the frontend production build completed successfully with Vite 8.4.5.
 
-- `test-files/` contains four CSVs for demonstrating the upload interface: `sample_bank_statement.csv` with `sample_invoices.csv` are the basic pair; the two `_v2` files use different bank and invoice column names to demonstrate column mapping. Select them on the Data uploads page, map columns when needed, validate, and confirm the imports. The invoice samples do not include an invoice direction field, so they are useful for demonstrating review suggestions as well as import.
-- `backend/test-fixtures/` contains synthetic CSV scenarios used by the automated parser and upload integration tests: valid bank and invoice scenarios plus an invalid-import case. They are test inputs; the test code reads these paths directly.
+## Code0 development experience
 
-## Code0 development activities
+Code0 was used during development to understand and build parts of the application. For each area below, the independent checks refer to the implementation and test coverage in this repository.
 
-Code0 was used during development for these activities:
+1. **Authentication and project foundation:** Code0 assisted with the Express/Mongoose setup, user and company models, registration/login endpoints, and JWT protection. **Independently checked:** the auth middleware tests cover missing and invalid bearer tokens, loading a user from a valid token, and role authorization. **Outcome:** protected API routes and registration/sign-in flows.
+2. **CSV/XLSX import workflow:** Code0 assisted with file parsing, validation, upload endpoints, and the React mapping flow. **Independently checked:** parser tests cover malformed rows, amounts, ambiguous dates, signed and split amounts, DR/CR codes, and XLSX cells; upload integration tests cover persisted imports and audit logs. **Outcome:** preview, map, validate, and confirm imports, with reusable templates and duplicate warnings.
+3. **Matching engine:** Code0 assisted with deterministic matching and candidate explanations. **Independently checked:** matching tests cover exact amounts, direction compatibility, three-day boundaries, reference/text evidence, confidence, and deterministic assignment. **Outcome:** supported pairs can match automatically while weaker candidates remain available for review.
+4. **Exceptions and dashboard:** Code0 assisted with exception filters and manual match, ignore, and note actions, plus dashboard APIs. **Independently checked:** unit and integration tests cover filters, review actions, company-scoped records, metrics, and activity. **Outcome:** users can review unmatched transactions and see period summaries and an activity history.
+5. **Frontend and export:** Code0 assisted with the dashboard, upload, exception, and company settings pages, API wiring, and reconciled CSV export. **Independently checked:** the frontend lint/build commands are available, and CSV export tests cover delimiters, quotes, formula safety, and exported rows. **Outcome:** a React interface connected to the API with CSV download support.
 
-1. **Authentication:** Code0 assisted with the Express/Mongoose foundation, auth endpoints, JWT protection, and user/company models. The routes and middleware were reviewed, and auth tests checked missing and invalid tokens plus role authorization; the result is a protected login and registration flow.
-2. **CSV/XLSX imports:** Code0 assisted with parsing, validation, upload endpoints, and the React mapping wizard. Parser tests checked valid files, malformed rows, ambiguous dates, and XLSX input; the result is a preview, map, validate, and confirm workflow with saved templates and duplicate warnings.
-3. **Matching:** Code0 assisted with the deterministic matching engine and candidate explanations. Tests checked exact-amount requirements, direction conflicts, date boundaries, confidence, and repeatability; the result is automatic matching only for supported pairs, with weaker candidates left for review.
-4. **Exceptions and dashboard:** Code0 assisted with filters, manual match/ignore/note actions, and dashboard APIs. Unit and integration checks covered filtering, company scoping, metrics, and activity; the result is an auditable review workflow and period summary.
-5. **Frontend and final polish:** Code0 assisted with the dashboard, uploads, exceptions, company settings, and CSV export. Frontend lint/build and CSV export tests were run; the result is a working React interface connected to the API and a reconciled CSV download.
+## Sample files
 
-## Known limitations
+- `test-files/sample_bank_statement.csv` and `test-files/sample_invoices.csv` are the basic upload pair.
+- The corresponding `_v2.csv` files use different column names to demonstrate mapping.
+- The invoice samples omit direction, so they can demonstrate imports and candidate review where direction evidence is unavailable.
+- `backend/test-fixtures/` contains synthetic valid and invalid CSV scenarios used by parser and upload tests.
 
-- Imports support CSV and XLSX only, with a 5 MB limit. XLSX processing reads only the first worksheet; PDFs, scans, and OCR are not supported.
-- Date and description are required for both import kinds; invoices also require an amount. Ambiguous numeric dates require a selected format, and unsupported dates need correction in the source file.
-- Matching is one transaction to one invoice. It does not automatically handle TDS, fees, partial payments, multiple invoices settled by one payment, or batch settlements.
+## Current limitations
+
+- Imports support CSV and XLSX only, with a 5 MB limit. Only the first worksheet is read; PDFs, scans, and OCR are unsupported.
+- Date and description are required for both import kinds; invoices also require an amount. Ambiguous numeric dates need a selected format, and invalid dates or amounts need correction in the source file.
+- Matching is one transaction to one invoice. It does not automatically handle fees, TDS, partial payments, or a payment settling multiple invoices.
 - Automatic matching requires exact amounts, compatible directions, dates within three days, and strong reference or text evidence. Amount tolerance is not applied.
-- The dashboard shows transaction activity and selected-period totals, not the actual bank balance. Opening and statement balances are not tracked.
-- Users upload bank exports; there is no direct bank connection, payment processing, or full accounting ledger.
-- The app currently uses a single shared company workspace. The `admin` and `accountant` roles are stored, but route-level permission differences are not currently applied.
-- Integration tests need a separate test MongoDB database configured through `backend/.env`.
+- The dashboard reports transaction totals and statuses, not a bank account balance. Opening and statement balances are not tracked.
+- There is no direct bank connection, payment processing, or full accounting ledger.
+- The app currently has one shared company workspace and no role-specific route permissions.
 
-## Screenshots and demonstration
+## Screenshots
 
-See the [LedgerFlow Screenshot Guide](LedgerFlow_Screenshot_Guide.docx) for the supplied application screenshots and concise explanations of the visible pages and controls.
+See the [LedgerFlow Screenshot Guide](LedgerFlow_Screenshot_Guide.docx) for application screenshots and explanations of the visible pages and controls. The repository link below is the project submission link; no hosted application demo URL is included. To try the app, follow the local setup instructions above.
 
 ## Repository
 
-GitHub: [Josh-Petrr/LedgerFlow](https://github.com/Josh-Petrr/LedgerFlow)
+[Josh-Petrr/LedgerFlow on GitHub](https://github.com/Josh-Petrr/LedgerFlow)
