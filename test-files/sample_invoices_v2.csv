@@ -1,0 +1,12 @@
+issue_date,due_date,inv_no,vendor_customer,memo,total_amount,tax_amount,external_ref,payment_status,department,currency
+2026-12-01,2026-12-15,INV-2001,Pinnacle Labs,Q4 Data Strategy Sprint,3400.0,0.0,INV-2001,Pending,Consulting,USD
+2026-12-02,2026-12-05,INV-2002,Stripe Inc,Stripe Merchant Settlement Dec-01,6120.75,0.0,STR-9901,Pending,Sales,USD
+2026-12-04,2026-12-10,INV-2003,Google Cloud,Google Cloud Platform Hosting,485.0,45.0,GCP-DEC26,Pending,Engineering,USD
+2026-12-06,2026-12-20,INV-2004,Horizon Analytics,Annual Analytics License,9500.0,0.0,INV-2004,Pending,Sales,USD
+2026-12-08,2026-12-12,INV-2005,Notion Labs Inc,Team Workspace Monthly Plan,120.0,10.0,NTN-2005,Pending,Operations,USD
+2026-12-10,2026-12-25,INV-2006,Summit Retail Group,Retail Inventory Module,2250.0,0.0,SRG-2026,Pending,Sales,USD
+2026-12-13,2026-12-20,INV-2007,Figma Inc,Design Seat Renewal,75.0,0.0,FIG-DEC,Pending,Design,USD
+2026-12-14,2026-12-28,INV-2008,Kestrel Ventures,Advisory Retainer Dec,4100.0,0.0,KST-2008,Pending,Consulting,USD
+2026-12-17,2026-12-31,INV-2009,Cascade Supply Co,Office Hardware Shipment,1850.0,150.0,CSC-2009,Pending,Operations,USD
+2026-12-07,2026-12-21,INV-2010,Nova Cybersecurity,Penetration Testing Audit,2800.0,0.0,NOV-2010,Overdue,Security,USD
+2026-12-19,2027-01-02,INV-2011,Meridian Legal LLP,Contract Review Services,1600.0,0.0,MER-2011,Open,Legal,USD

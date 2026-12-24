@@ -1,0 +1,15 @@
+date,description,amount,reference,invoiceNumber
+2026-11-01,Acme Corp - Consulting Services,2500.0,INV-1001,INV-1001
+2026-11-03,Stripe Payout #8821 Settlement,4850.5,STR-8821,INV-1002
+2026-11-04,AWS Cloud Services Monthly Bill,640.25,AWS-NOV26,INV-1003
+2026-11-07,Global Tech Solutions Retainer,12000.0,INV-1004,INV-1004
+2026-11-09,Slack Technologies Annual Plan,180.0,SLK-1005,INV-1005
+2026-11-12,BrightStar Media Q4 Campaign,3200.0,INV-1006,INV-1006
+2026-11-12,Northwind Traders Product Order,1750.0,NW-2026,INV-1007
+2026-11-16,Adobe Creative Cloud License,99.99,ADB-NOV,INV-1008
+2026-11-18,Apex Consulting Phase 2,5400.0,APX-1009,INV-1009
+2026-11-21,Local Vendor Equipment Refund,890.0,REF-1010,INV-1010
+2026-11-23,Delta Logistics Freight,1500.0,DL-1011,INV-1011
+2026-11-08,Vertex Systems SaaS Subscription,950.0,VTX-1012,INV-1012
+2026-11-19,Orion Design Studio Branding,2100.0,ORN-1013,INV-1013
+2026-11-25,Zenith Legal Advisory,3500.0,ZEN-1014,INV-1014
