@@ -136,6 +136,11 @@ npm run build
 
 The recorded full backend test run completed with 43 passing tests, including MongoDB integration tests, on three consecutive runs. Integration tests used temporary company records in the configured test database and cleaned them up afterward. Frontend lint and the production build passed. Browser-based visual checks could not be completed in this environment because Chrome and Edge exited before rendering when their GPU processes failed to start.
 
+## Sample and test data
+
+- `test-files/` contains four CSVs for demonstrating the upload interface: `sample_bank_statement.csv` with `sample_invoices.csv` are the basic pair; the two `_v2` files use different bank and invoice column names to demonstrate column mapping. Select them on the Data uploads page, map columns when needed, validate, and confirm the imports. The invoice samples do not include an invoice direction field, so they are useful for demonstrating review suggestions as well as import.
+- `backend/test-fixtures/` contains synthetic CSV scenarios used by the automated parser and upload integration tests: valid bank and invoice scenarios plus an invalid-import case. They are test inputs; the test code reads these paths directly.
+
 ## Code0 development activities
 
 Code0 was used during development for these tasks:
