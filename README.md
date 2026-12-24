@@ -143,13 +143,13 @@ The recorded full backend test run completed with 43 passing tests, including Mo
 
 ## Code0 development activities
 
-Code0 was used during development for these tasks:
+Code0 was used during development for these activities:
 
-1. **Backend foundation and authentication:** assisted with Express/Mongoose setup, auth endpoints, JWT protection, and models. The resulting routes and middleware were reviewed, and authentication unit tests cover missing/invalid tokens and role checks.
-2. **CSV/XLSX import flow:** assisted with parsing, validation, upload endpoints, and the React mapping wizard. Parser tests cover valid and invalid input; the UI and backend both enforce the 5 MB upload constraint.
-3. **Matching and exception workflows:** assisted with matching, candidate explanations, manual review actions, and dashboard APIs. Matching and exception unit tests were checked against the current confidence and filter behavior.
-4. **Frontend pages and API wiring:** assisted with the dashboard, uploads, exceptions, and company settings. The frontend lint and production build were run after implementation.
-5. **Import refinements:** assisted with saved mapping templates, duplicate warnings, DR/CR direction mapping, and Excel dependency remediation. Focused parser tests and the production build were used to check the updated behavior.
+1. **Authentication:** Code0 assisted with the Express/Mongoose foundation, auth endpoints, JWT protection, and user/company models. The routes and middleware were reviewed, and auth tests checked missing and invalid tokens plus role authorization; the result is a protected login and registration flow.
+2. **CSV/XLSX imports:** Code0 assisted with parsing, validation, upload endpoints, and the React mapping wizard. Parser tests checked valid files, malformed rows, ambiguous dates, and XLSX input; the result is a preview, map, validate, and confirm workflow with saved templates and duplicate warnings.
+3. **Matching:** Code0 assisted with the deterministic matching engine and candidate explanations. Tests checked exact-amount requirements, direction conflicts, date boundaries, confidence, and repeatability; the result is automatic matching only for supported pairs, with weaker candidates left for review.
+4. **Exceptions and dashboard:** Code0 assisted with filters, manual match/ignore/note actions, and dashboard APIs. Unit and integration checks covered filtering, company scoping, metrics, and activity; the result is an auditable review workflow and period summary.
+5. **Frontend and final polish:** Code0 assisted with the dashboard, uploads, exceptions, company settings, and CSV export. Frontend lint/build and CSV export tests were run; the result is a working React interface connected to the API and a reconciled CSV download.
 
 ## Known limitations
 
@@ -164,7 +164,7 @@ Code0 was used during development for these tasks:
 
 ## Screenshots and demonstration
 
-Please check the LedgerFlow_Screenshot_Guide.docx in this repository
+See the [LedgerFlow Screenshot Guide](LedgerFlow_Screenshot_Guide.docx) for the supplied application screenshots and concise explanations of the visible pages and controls.
 
 ## Repository
 
