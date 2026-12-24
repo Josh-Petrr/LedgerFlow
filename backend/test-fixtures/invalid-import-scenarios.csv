@@ -1,7 +1,0 @@
-Date,Description,Amount,Reference
-01/02/2026,Ambiguous date,10.00,DATE-1
-2026-02-30,Impossible date,15.00,DATE-2
-2026-02-03,Zero amount,0,AMT-0
-2026-02-04,Malformed amount,"1,2",AMT-1
-2026-02-05,,25.00,NO-DESC
-not-a-date,Bad date,20.00,BAD-DATE
